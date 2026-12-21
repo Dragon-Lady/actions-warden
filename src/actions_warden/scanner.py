@@ -15,6 +15,7 @@ import os
 import re
 from datetime import datetime, timezone
 
+from .fork_build import inspect_workflow
 from .wfx import GUIDANCE as WFX_GUIDANCE, scan_package_scripts, scan_wfx_text
 
 DEFAULT_MAX_FILE_BYTES = 1 * 1024 * 1024
@@ -303,6 +304,9 @@ def scan_target(target_path=".", max_file_bytes=DEFAULT_MAX_FILE_BYTES):
 def scan_workflow_text(file_path, text, findings):
     lines = text.splitlines()
     _scan_actions_cool(file_path, lines, findings)
+    for severity, kind, number, message in inspect_workflow(lines):
+        findings.append(_finding(severity, "workflow-fork-build-" + kind, file_path,
+                                 message, line=number))
     for rule in RULES:
         if rule.get("uses_unpinned"):
             _scan_unpinned(rule, file_path, lines, findings)

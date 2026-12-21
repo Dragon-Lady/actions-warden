@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.8 — 2026-12-20
+
+- Review ordered checkout, artifact and build steps within individual jobs.
+- Escalate when the job references secrets or has a write scope. Keep the
+  new evidence limited to rule descriptions and line numbers.
+
 ## 0.1.7
 
 - Recognize hidden npm helpers followed immediately by shell redirection,
