@@ -30,7 +30,7 @@ def _blocks(records, sequence=False):
     level = min(row[1] for row in records)
     block = []
     for row in records:
-        if row[1] == level and (not sequence or row[2].startswith("- ")):
+        if row[1] == level and row[2].startswith("- ") == sequence:
             if block:
                 yield block
             block = []
@@ -78,6 +78,21 @@ def _step_fields(step):
     return {key: "\n".join(values) for key, values in fields.items()}
 
 
+def _selectors(inputs):
+    """Keep folded or literal ref values separate from other checkout inputs."""
+    continuation = False
+    for line in inputs.splitlines():
+        match = _SELECTOR.search(line)
+        if match:
+            value = match.group(1)
+            continuation = value.startswith((">", "|")) or not value
+            yield value
+        elif re.match(r"""['"]?[\w-]+['"]?\s*:""", line):
+            continuation = False
+        elif continuation:
+            yield line
+
+
 def _job_findings(job, inherited_write, inherited_secret):
     props = list(_blocks(job[1:]))
     permissions = next((_text(p) for p in props if _key(p[0]) == "permissions"), None)
@@ -91,7 +106,7 @@ def _job_findings(job, inherited_write, inherited_secret):
         if action in ("actions/download-artifact", "dawidd6/action-download-artifact"):
             source = "artifact"
         elif action == "actions/checkout":
-            selectors = " ".join(_SELECTOR.findall(fields.get("with", "")))
+            selectors = " ".join(_selectors(fields.get("with", "")))
             if _HEAD.search(selectors) or _INDIRECT.search(selectors):
                 source = "checkout"
         elif action == "actions/upload-artifact" and executed:
