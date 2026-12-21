@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.8 (Unreleased)
+## 0.1.8 — 2026-12-20
 
 - Review ordered checkout, artifact and build steps within individual jobs.
 - Escalate when the job references secrets or has a write scope. Keep the
