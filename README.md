@@ -2,7 +2,7 @@
 
 Read-only auditor for risky or injected GitHub Actions workflow config.
 
-**Current release: `0.1.7`**
+**Current release: `0.1.8`**
 
 After the 2026 wave of repository-theft attacks, a common post-compromise move
 is: steal a token, then inject or tamper with a repo's `.github/workflows/` so
@@ -15,6 +15,22 @@ is safe. No telemetry, no data storage, no automatic remediation — alerts only
 Part of the Dragon Lady open security kit used alongside package/host scanners
 during the August 2026 npm/keyv (ChainDrop / Shai-Hulud) emergency tooling
 updates: when tokens may have been stolen, also audit CI workflows.
+
+## Fork builds and artifacts
+
+Version 0.1.8 checks step order within each job in block-style
+`workflow_run` and `pull_request_target` workflows. A dynamic checkout
+of a contributor revision or an artifact download followed by a common
+build command or local action merits review. A secret reference or write
+scope raises the finding to high. A later upload gets a separate reminder
+to inspect which files could become public. Findings omit command text.
+
+This heuristic does not resolve aliases, evaluate conditions, trace files
+through scripts or infer repository settings. A download followed by a
+build does not establish that the build used the artifact. Review dynamic
+outputs, trust checks and effective permissions manually.
+See [GitHub secure use](https://docs.github.com/en/actions/reference/security/secure-use)
+and [the incident report](https://www.stepsecurity.io/blog/massimotest2028-pull-request-ci-attack).
 
 ## Install
 
