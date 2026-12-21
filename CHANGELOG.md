@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.9 — 2026-12-20
+
+- Detect fork builds when the checkout revision spans multiple YAML lines.
+  Keep unrelated checkout inputs separate from the revision.
+- Recognize workflow event lists whose dashes align with the `on` key.
+  Ordinary push and pull request workflows keep their existing behavior.
+
 ## 0.1.8 — 2026-12-20
 
 - Review ordered checkout, artifact and build steps within individual jobs.

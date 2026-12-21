@@ -76,3 +76,16 @@ def test_prior_job_metadata_and_quoted_keys():
     assert len(result) == 1
     assert result[0]["type"] == "workflow-fork-build-checkout"
     assert result[0]["severity"] == "high"
+
+
+@pytest.mark.parametrize("marker", [">-", "|", ">+", ""])
+def test_multiline_checkout_selector(marker):
+    steps = CHECKOUT.replace("ref: ", "ref: " + marker + "\n      ")
+    assert scan(steps + BUILD, props=SECRET)[0]["severity"] == "high"
+    unrelated = steps.replace("ref: ", "ref: >-\n      main\n    path: ")
+    assert not scan(unrelated + BUILD, props=SECRET)
+
+
+def test_indentless_event_sequence():
+    assert scan(CHECKOUT + BUILD, top="on:\n- push\n- workflow_run")
+    assert not scan(CHECKOUT + BUILD, top="on:\n- push\n- pull_request")

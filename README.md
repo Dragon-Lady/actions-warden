@@ -2,7 +2,7 @@
 
 Read-only auditor for risky or injected GitHub Actions workflow config.
 
-**Current release: `0.1.8`**
+**Current release: `0.1.9`**
 
 After the 2026 wave of repository-theft attacks, a common post-compromise move
 is: steal a token, then inject or tamper with a repo's `.github/workflows/` so
@@ -18,12 +18,14 @@ updates: when tokens may have been stolen, also audit CI workflows.
 
 ## Fork builds and artifacts
 
-Version 0.1.8 checks step order within each job in block-style
+Version 0.1.9 checks step order within each job in block-style
 `workflow_run` and `pull_request_target` workflows. A dynamic checkout
 of a contributor revision or an artifact download followed by a common
 build command or local action merits review. A secret reference or write
 scope raises the finding to high. A later upload gets a separate reminder
 to inspect which files could become public. Findings omit command text.
+The check also reads multiline checkout inputs and event lists whose
+dashes align with the `on` key.
 
 This heuristic does not resolve aliases, evaluate conditions, trace files
 through scripts or infer repository settings. A download followed by a
