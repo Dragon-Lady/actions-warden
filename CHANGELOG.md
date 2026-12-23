@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.11 — 2026-12-22
 
 - Flag Python package builds and publishing in a single OIDC-enabled job.
   Review publishers with no identifiable fixed environment.

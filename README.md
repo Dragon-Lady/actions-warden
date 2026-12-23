@@ -2,7 +2,7 @@
 
 Read-only auditor for risky or injected GitHub Actions workflow config.
 
-**Current release: `0.1.10`**
+**Current release: `0.1.11`**
 
 After the 2026 wave of repository-theft attacks, a common post-compromise move
 is: steal a token, then inject or tamper with a repo's `.github/workflows/` so
@@ -16,7 +16,7 @@ Part of the Dragon Lady open security kit used alongside package/host scanners
 during the August 2026 npm/keyv (ChainDrop / Shai-Hulud) emergency tooling
 updates: when tokens may have been stolen, also audit CI workflows.
 
-## Python publishing checks in development
+## Python publishing checks in 0.1.11
 
 A high finding points to a Python build in the same job as a recognized
 publisher with ID token permission. Build without that permission, review the

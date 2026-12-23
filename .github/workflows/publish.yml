@@ -53,7 +53,7 @@ jobs:
       - name: Install the reviewed scanner outside the source tree
         run: |
           python -m venv "$RUNNER_TEMP/guard"
-          echo 'push-guard==0.4.6 --hash=sha256:b0eb0e97283e798aac2d0b552f3ae8ad0b71fe1125f2241ed3bef2924b46b099' > "$RUNNER_TEMP/guard.txt"
+          echo 'push-guard==0.4.7 --hash=sha256:6b9a402323c6a54805f0da167c63bc6d63db8d9134c0719ddab4726ae9b398a7' > "$RUNNER_TEMP/guard.txt"
           "$RUNNER_TEMP/guard/bin/python" -I -m pip install --require-hashes --no-deps --only-binary=:all: -r "$RUNNER_TEMP/guard.txt"
       - name: Scan distributions before upload
         run: '"$RUNNER_TEMP/guard/bin/push-guard" scan-package --repo . dist/*'
@@ -85,7 +85,7 @@ jobs:
       - name: Install the reviewed scanner outside the source tree
         run: |
           python -m venv "$RUNNER_TEMP/guard"
-          echo 'push-guard==0.4.6 --hash=sha256:b0eb0e97283e798aac2d0b552f3ae8ad0b71fe1125f2241ed3bef2924b46b099' > "$RUNNER_TEMP/guard.txt"
+          echo 'push-guard==0.4.7 --hash=sha256:6b9a402323c6a54805f0da167c63bc6d63db8d9134c0719ddab4726ae9b398a7' > "$RUNNER_TEMP/guard.txt"
           "$RUNNER_TEMP/guard/bin/python" -I -m pip install --require-hashes --no-deps --only-binary=:all: -r "$RUNNER_TEMP/guard.txt"
       - name: Download the exact build artifact
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
