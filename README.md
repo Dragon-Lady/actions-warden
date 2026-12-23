@@ -2,7 +2,7 @@
 
 Read-only auditor for risky or injected GitHub Actions workflow config.
 
-**Current release: `0.1.10`**
+**Current release: `0.1.11`**
 
 After the 2026 wave of repository-theft attacks, a common post-compromise move
 is: steal a token, then inject or tamper with a repo's `.github/workflows/` so
@@ -15,6 +15,23 @@ is safe. No telemetry, no data storage, no automatic remediation — alerts only
 Part of the Dragon Lady open security kit used alongside package/host scanners
 during the August 2026 npm/keyv (ChainDrop / Shai-Hulud) emergency tooling
 updates: when tokens may have been stolen, also audit CI workflows.
+
+## Python publishing checks in 0.1.11
+
+A high finding points to a Python build in the same job as a recognized
+publisher with ID token permission. Build without that permission, review the
+artifacts, and let a separate job publish them. A medium finding asks for
+review if the publisher has no identifiable fixed environment.
+
+Checks cover common block-style steps including folded uv commands, Python
+build and Twine commands, and the PyPA publishing action. Permissions on a job
+replace the workflow default. Wrappers, aliases, expressions and reusable
+workflows can require manual review. A named environment does not establish
+that a reviewer or tag policy exists. Check those settings separately.
+
+These checks flag workflow design. The same result can occur before and after
+a malicious source change. Inspect package changes separately before release.
+See the [PyMilvus incident](https://socket.dev/blog/pymilvus-compromise).
 
 ## Encoded secret logging in 0.1.10
 

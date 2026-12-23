@@ -15,7 +15,7 @@ import os
 import re
 from datetime import datetime, timezone
 
-from . import secret_log, workflow
+from . import publishing, secret_log, workflow
 from .fork_build import inspect_workflow
 from .wfx import GUIDANCE as WFX_GUIDANCE, scan_package_scripts, scan_wfx_text
 
@@ -315,6 +315,9 @@ def scan_workflow_text(file_path, text, findings):
             "before running the workflow. Automatic masking may miss transformed values.",
             line=number,
         ))
+    for severity, kind, number, message in publishing.inspect(sections):
+        findings.append(_finding(severity, "workflow-pypi-" + kind, file_path,
+                                 message, line=number))
     for severity, kind, number, message in inspect_workflow(sections):
         findings.append(_finding(severity, "workflow-fork-build-" + kind, file_path,
                                  message, line=number))
