@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.10 — 2026-12-22
 
 - Detect likely hex-encoded secret output in inline workflow and composite steps.
 - Keep variable tracking step-local and omit workflow evidence snippets for affected files.

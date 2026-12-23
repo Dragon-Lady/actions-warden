@@ -2,7 +2,7 @@
 
 Read-only auditor for risky or injected GitHub Actions workflow config.
 
-**Current release: `0.1.9`**
+**Current release: `0.1.10`**
 
 After the 2026 wave of repository-theft attacks, a common post-compromise move
 is: steal a token, then inject or tamper with a repo's `.github/workflows/` so
@@ -16,7 +16,7 @@ Part of the Dragon Lady open security kit used alongside package/host scanners
 during the August 2026 npm/keyv (ChainDrop / Shai-Hulud) emergency tooling
 updates: when tokens may have been stolen, also audit CI workflows.
 
-## Encoded secret logging (unreleased)
+## Encoded secret logging in 0.1.10
 
 A high finding points to the first likely output of a hex-encoded secret in
 an inline run step. The check follows common environment bindings from the
