@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Flag Python package builds and publishing in a single OIDC-enabled job.
+  Review publishers with no identifiable fixed environment.
+- Check the release commit and package initializer before import. Compare
+  distributed Python modules with Git and separate private scanning from builds.
+
 ## 0.1.10 — 2026-12-22
 
 - Detect likely hex-encoded secret output in inline workflow and composite steps.
