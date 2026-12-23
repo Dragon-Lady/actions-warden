@@ -15,6 +15,7 @@ import os
 import re
 from datetime import datetime, timezone
 
+from . import secret_log, workflow
 from .fork_build import inspect_workflow
 from .wfx import GUIDANCE as WFX_GUIDANCE, scan_package_scripts, scan_wfx_text
 
@@ -303,8 +304,18 @@ def scan_target(target_path=".", max_file_bytes=DEFAULT_MAX_FILE_BYTES):
 
 def scan_workflow_text(file_path, text, findings):
     lines = text.splitlines()
+    sections = workflow.sections(lines)
+    first = len(findings)
     _scan_actions_cool(file_path, lines, findings)
-    for severity, kind, number, message in inspect_workflow(lines):
+    log_lines = list(secret_log.inspect(sections))
+    for number in log_lines:
+        findings.append(_finding(
+            "high", "workflow-encoded-secret-log", file_path,
+            "A step appears to log a hex-encoded secret. Review the output "
+            "before running the workflow. Automatic masking may miss transformed values.",
+            line=number,
+        ))
+    for severity, kind, number, message in inspect_workflow(sections):
         findings.append(_finding(severity, "workflow-fork-build-" + kind, file_path,
                                  message, line=number))
     for rule in RULES:
@@ -327,6 +338,12 @@ def scan_workflow_text(file_path, text, findings):
                              f"{rule['description']} Rule: {rule['id']}.",
                              evidence)
                 )
+
+    # A second rule may quote the same command or a secret binding elsewhere
+    # in this file. Keep its location and description without source snippets.
+    if log_lines:
+        for item in findings[first:]:
+            item["evidence"] = ""
 
 
 def _match_line_any(patterns, lines):

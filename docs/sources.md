@@ -36,3 +36,8 @@ The November 2026 wfx-loot additions use Aikido, GitGuardian and SafeDep primary
 research. Exact source links, scope and response boundaries are recorded in
 [the campaign guide](wfx-loot.md). These are dated static indicators, not a
 claim that current-file scanning can rule out historical compromise.
+
+## Encoded secret logging
+
+- [SafeDep review of the Open Interpreter workflows](https://safedep.io/blog/open-interpreter-ci-secret-theft) describes individual secret values transformed before logging.
+- [GitHub secure use reference](https://docs.github.com/en/actions/reference/security/secure-use) explains why automatic redaction may miss transformed values.
