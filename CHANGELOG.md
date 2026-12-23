@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Detect likely hex-encoded secret output in inline workflow and composite steps.
+- Keep variable tracking step-local and omit workflow evidence snippets for affected files.
+
 ## 0.1.9 — 2026-12-20
 
 - Detect fork builds when the checkout revision spans multiple YAML lines.

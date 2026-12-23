@@ -16,6 +16,20 @@ Part of the Dragon Lady open security kit used alongside package/host scanners
 during the August 2026 npm/keyv (ChainDrop / Shai-Hulud) emergency tooling
 updates: when tokens may have been stolen, also audit CI workflows.
 
+## Encoded secret logging (unreleased)
+
+A high finding points to the first likely output of a hex-encoded secret in
+an inline run step. The check follows common environment bindings from the
+workflow, job and step, including local overrides, simple assignments and
+indirect shell reads. It also checks inline steps in composite actions.
+Review the reported line and its inputs before running the job. If this rule
+fires, workflow findings for that file omit source snippets.
+
+This is a text heuristic for common block-style YAML and line-oriented
+commands. It cannot evaluate conditions, follow arbitrary code, inspect logs
+or determine whether a value was transmitted. Other encodings, complex shell
+syntax and external scripts may need manual review.
+
 ## Fork builds and artifacts
 
 Version 0.1.9 checks step order within each job in block-style
@@ -88,6 +102,7 @@ be treated as a successful result. Choose a fresh output path for each run.
 | Rule | Severity | What it catches |
 |------|----------|-----------------|
 | `secret-exfiltration` | critical | a secret reference alongside an outbound network command |
+| `workflow-encoded-secret-log` | high | likely output of a hex-encoded secret in the same run step |
 | `bulk-secret-context` | high | serialization of the whole secrets context, including `toJSON(secrets)` |
 | `wfx-payload-markers` | critical | combined payload configuration/staging markers in workflows or shell scripts, including configurations with no callback address |
 | `wfx-callback-indicator` | high | a reported campaign address alongside a callback or network command |

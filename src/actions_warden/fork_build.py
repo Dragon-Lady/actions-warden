@@ -2,6 +2,8 @@
 
 import re
 
+from . import workflow
+
 _HEAD = re.compile(
     r"github\.event\.(?:workflow_run\.(?:head_(?:sha|branch|repository)|pull_requests\[\d+\]\.head)"
     r"|pull_request\.head)|github\.head_ref|refs/pull/"
@@ -14,68 +16,6 @@ _BUILD = re.compile(
     r"(?:^|[\n;&|])[^\S\n]*(?:npm|npx|pnpm|yarn|bun|make|pip3?|uv|poetry|cargo|go|"
     r"python[\d.]*|node|bash|sh|pwsh|ruby|deno|gradle|mvn|\./\S+)(?:\s|$)"
 )
-
-
-def _records(lines):
-    for number, raw in enumerate(lines, 1):
-        body = raw.strip()
-        if body and not body.startswith("#"):
-            yield number, len(raw) - len(raw.lstrip()), body.split(" #", 1)[0].lower()
-
-
-def _blocks(records, sequence=False):
-    """Group siblings at their common indentation, preserving source lines."""
-    if not records:
-        return
-    level = min(row[1] for row in records)
-    block = []
-    for row in records:
-        if row[1] == level and row[2].startswith("- ") == sequence:
-            if block:
-                yield block
-            block = []
-        block.append(row)
-    if block:
-        yield block
-
-
-def _key(row):
-    return row[2].partition(":")[0].strip(" '\"")
-
-
-def _text(rows):
-    return "\n".join(row[2] for row in rows)
-
-
-def _steps(rows):
-    # A step list may be at the same indentation as its 'steps' key.
-    if not rows:
-        return
-    level = min(row[1] for row in rows)
-    start = None
-    for i, row in enumerate(rows):
-        if row[1] == level and not row[2].startswith("- "):
-            if start is not None:
-                yield from _blocks(rows[start:i], sequence=True)
-                return
-            if _key(row) == "steps":
-                start = i + 1
-    if start is not None:
-        yield from _blocks(rows[start:], sequence=True)
-
-
-def _step_fields(step):
-    # Only direct step keys count. Text in a shell block cannot start a step.
-    fields = {}
-    key = None
-    for i, (_, indent, body) in enumerate(step):
-        if i == 0 or indent == step[0][1] + 2:
-            name, _, value = (body[2:] if i == 0 else body).partition(":")
-            key = name.strip(" '\"")
-            fields[key] = [value.strip(" '\"")]
-        elif key:
-            fields[key].append(body)
-    return {key: "\n".join(values) for key, values in fields.items()}
 
 
 def _selectors(inputs):
@@ -94,14 +34,14 @@ def _selectors(inputs):
 
 
 def _job_findings(job, inherited_write, inherited_secret):
-    props = list(_blocks(job[1:]))
-    permissions = next((_text(p) for p in props if _key(p[0]) == "permissions"), None)
+    props = list(workflow.blocks(job[1:]))
+    permissions = next((workflow.text(p) for p in props if workflow.key(p[0]) == "permissions"), None)
     write = inherited_write if permissions is None else bool(_WRITE.search(permissions))
-    privileged = write or inherited_secret or bool(_SECRET.search(_text(job)))
+    privileged = write or inherited_secret or bool(_SECRET.search(workflow.text(job)))
     source = None
     executed = False
-    for step in _steps(job[1:]):
-        fields = _step_fields(step)
+    for step in workflow.steps(job[1:]):
+        fields = {key: workflow.text(rows) for key, rows in workflow.step_fields(step).items()}
         action = fields.get("uses", "").split("@", 1)[0]
         if action in ("actions/download-artifact", "dawidd6/action-download-artifact"):
             source = "artifact"
@@ -126,12 +66,11 @@ def _job_findings(job, inherited_write, inherited_secret):
             )
 
 
-def inspect_workflow(lines):
-    sections = {_key(b[0]): b for b in _blocks(list(_records(lines)))}
-    trigger = _text(sections.get("on", []))
+def inspect_workflow(sections):
+    trigger = workflow.text(sections.get("on", []))
     if not re.search(r"\b(?:workflow_run|pull_request_target)\b", trigger):
         return
-    write = bool(_WRITE.search(_text(sections.get("permissions", []))))
-    env_privileged = bool(_SECRET.search(_text(sections.get("env", []))))
-    for job in _blocks(sections.get("jobs", [])[1:]):
+    write = bool(_WRITE.search(workflow.text(sections.get("permissions", []))))
+    env_privileged = bool(_SECRET.search(workflow.text(sections.get("env", []))))
+    for job in workflow.blocks(sections.get("jobs", [])[1:]):
         yield from _job_findings(job, write, env_privileged)
